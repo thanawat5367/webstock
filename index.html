@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPro — ระบบจัดการสต็อกคลาวด์และบาร์โค้ด</title>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <h1>📦 StockPro</h1>
+      <p>ระบบจัดการสต็อกคลาวด์</p>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>แดชบอร์ด</span>
+      </div>
+      <div class="nav-item" data-page="products">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+        <span>สินค้า</span>
+      </div>
+      <div class="nav-item" data-page="categories">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9m-12 12H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+        <span>หมวดหมู่</span>
+      </div>
+      <div class="nav-item" data-page="lowstock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>สต็อกต่ำ</span>
+      </div>
+      <div class="nav-item" data-page="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 106 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+        <span>ประวัติ</span>
+      </div>
+    </nav>
+  </aside>
+ 
+  <main class="main" id="main-content"></main>
+</div>
+ 
+<div class="toast-container" id="toasts"></div>
+ 
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">เพิ่มสินค้าใหม่</span>
+      <button class="btn-icon" onclick="closeModal('product-modal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="product-id">
+
+      <div class="form-group">
+        <label>รูปภาพสินค้า</label>
+        <div style="display: flex; gap: 12px; align-items: center; background: #f8fafc; padding: 10px; border-radius: var(--radius); border: 1px dashed var(--border);">
+          <div class="product-img" id="modal-img-preview-box" style="width: 55px; height: 55px; font-size: 24px;">📦</div>
+          <input type="file" class="form-control" id="f-image" accept="image/*" style="padding: 5px; font-size: 13px;">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>ชื่อสินค้า *</label>
+          <input class="form-control" id="f-name" placeholder="เช่น ปากกาลูกลื่น">
+        </div>
+        <div class="form-group">
+          <label>รหัสสินค้า (SKU)</label>
+          <input class="form-control" id="f-sku" placeholder="เช่น PEN-001">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>บาร์โค้ด</label>
+        <div class="barcode-input-wrap">
+          <input class="form-control" id="f-barcode" placeholder="สแกนหรือพิมพ์บาร์โค้ด" style="padding-right: 90px;">
+          <button class="scan-btn" onclick="openScanner('f-barcode')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V6a1 1 0 011-1h3M15 5h3a1 1 0 011 1v3M3 15v3a1 1 0 001 1h3m9 0h3a1 1 0 001-1v-3"/><line x1="7" y1="12" x2="7" y2="12.01"/><line x1="12" y1="7" x2="12" y2="7.01"/><line x1="17" y1="12" x2="17" y2="12.01"/><line x1="12" y1="17" x2="12" y2="17.01"/></svg>
+            สแกน
+          </button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>หมวดหมู่</label>
+          <select class="form-control" id="f-category">
+            <option value="">-- เลือกหมวดหมู่ --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>หน่วย</label>
+          <input class="form-control" id="f-unit" list="unit-list" placeholder="พิมพ์หรือเลือกหน่วยสินค้า...">
+          <datalist id="unit-list">
+            <option value="ชิ้น">
+            <option value="กล่อง">
+            <option value="แพ็ค">
+            <option value="อัน">
+            <option value="ด้าม">
+            <option value="รีม">
+            <option value="ถุง">
+            <option value="ขวด">
+            <option value="กิโลกรัม">
+          </datalist>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>จำนวนในสต็อก *</label>
+          <input class="form-control" id="f-qty" type="number" min="0" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>แจ้งเตือนเมื่อต่ำกว่า</label>
+          <input class="form-control" id="f-minqty" type="number" min="0" placeholder="5">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ราคาทุน (บาท)</label>
+          <input class="form-control" id="f-cost" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label>ราคาขาย (บาท)</label>
+          <input class="form-control" id="f-price" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ผู้จำหน่าย/แบรนด์</label>
+        <input class="form-control" id="f-supplier" placeholder="เช่น บริษัท ABC จำกัด">
+      </div>
+      <div class="form-group">
+        <label>ตำแหน่งจัดเก็บ</label>
+        <input class="form-control" id="f-location" placeholder="เช่น ชั้น A-3">
+      </div>
+      <div class="form-group">
+        <label>หมายเหตุ</label>
+        <textarea class="form-control" id="f-note" rows="2" placeholder="รายละเอียดเพิ่มเติม..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('product-modal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveProduct()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        บันทึก
+      </button>
+    </div>
+  </div>
+</div>
+ 
+<div class="modal-overlay" id="scanner-modal">
+  <div class="modal scanner-modal">
+    <div class="modal-header">
+      <span class="modal-title">📷 สแกนบาร์โค้ด</span>
+      <button class="btn-icon" onclick="closeScanner()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:10px">
+        <select class="scan-camera-select" id="camera-select">
+          <option value="">กำลังโหลดกล้อง...</option>
+        </select>
+      </div>
+      <div id="qr-reader"></div>
+      <div class="scan-result-box" id="scan-result-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px">สแกนสำเร็จ</div>
+          <div class="scan-code" id="scan-code-text"></div>
+        </div>
+      </div>
+      <div class="scan-manual" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+        <label>หรือพิมพ์บาร์โค้ดด้วยตนเอง</label>
+        <div style="display:flex;gap:8px">
+          <input class="form-control" id="manual-barcode" placeholder="พิมพ์บาร์โค้ด...">
+          <button class="btn btn-outline" onclick="useManualBarcode()">ใช้</button>
+        </div>
+      </div>
+      <p class="scan-info">รองรับ EAN-13, EAN-8, Code 128, QR Code และอื่นๆ</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeScanner()">ปิด</button>
+      <button class="btn btn-primary" id="use-scan-btn" style="display:none" onclick="useScannedBarcode()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        ใช้บาร์โค้ดนี้
+      </button>
+    </div>
+  </div>
+</div>
+ 
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal confirm-modal">
+    <div class="modal-header">
+      <span class="modal-title">ยืนยันการลบ</span>
+      <button class="btn-icon" onclick="closeModal('confirm-modal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="text-align:center; padding: 28px 20px;">
+      <div class="confirm-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+      </div>
+      <p style="font-weight:700; font-size:16px; margin-bottom:6px;">ลบสินค้า</p>
+      <p style="color:var(--text-muted); font-size:14px;" id="confirm-text">คุณแน่ใจหรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('confirm-modal')">ยกเลิก</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">ลบสินค้า</button>
+    </div>
+  </div>
+</div>
+ 
+<div class="modal-overlay" id="adjust-modal">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-header">
+      <span class="modal-title">ปรับจำนวนสต็อก</span>
+      <button class="btn-icon" onclick="closeModal('adjust-modal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="font-weight:600; text-align:center; font-size:15px; margin-bottom:4px;" id="adj-title">-</p>
+      <p class="current-stock-display">สต็อกปัจจุบัน: <strong id="adj-current">0</strong> <span id="adj-unit"></span></p>
+      <div class="adj-controls">
+        <button class="adj-btn" id="adj-minus">−</button>
+        <div class="adj-qty" id="adj-qty-display">0</div>
+        <button class="adj-btn" id="adj-plus">+</button>
+      </div>
+      <div class="form-group">
+        <label>เหตุผลในการปรับ</label>
+        <select class="form-control" id="adj-reason">
+          <option>รับสินค้าจากซัพพลายเออร์</option>
+          <option>ขายสินค้า</option>
+          <option>สินค้าเสียหาย/สูญหาย</option>
+          <option>คืนสินค้า</option>
+          <option>ตรวจนับสต็อก</option>
+          <option>อื่นๆ</option>
+        </select>
+      </div>
+      <input type="hidden" id="adj-product-id">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('adjust-modal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveAdjust()">บันทึก</button>
+    </div>
+  </div>
+</div>
+ 
+<div class="modal-overlay" id="cat-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <span class="modal-title">เพิ่มหมวดหมู่</span>
+      <button class="btn-icon" onclick="closeModal('cat-modal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>ชื่อหมวดหมู่ *</label>
+        <input class="form-control" id="cat-name" placeholder="เช่น อิเล็กทรอนิกส์">
+      </div>
+      <div class="form-group">
+        <label>ไอคอน (Emoji)</label>
+        <input class="form-control" id="cat-icon" placeholder="📦" maxlength="4">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('cat-modal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveCategory()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
